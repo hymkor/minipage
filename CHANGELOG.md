@@ -2,6 +2,8 @@ Changelog
 =========
 **English** / [Japanese](./CHANGELOG_ja.md) / [Top](./README.md)
 
+- Improve spacing in nested lists, including lists with blank lines between items (#12)
+
 v0.13.0
 -------
 Nov 19, 2026

@@ -2,6 +2,8 @@ CHANGELOG
 =========
 [English](./CHANGELOG.md) / **Japanese** / [Top](./README.md)
 
+- ネストされたリストのスペースを改善 (#12)
+
 v0.13.0
 -------
 Nov 19, 2026

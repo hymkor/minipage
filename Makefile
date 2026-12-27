@@ -49,10 +49,10 @@ release:
 	$(GO) run github.com/hymkor/latest-notes@latest | gh release create -d --notes-file - -t $(VERSION) $(VERSION) $(wildcard $(NAME)-$(VERSION)-*.zip)
 
 docs:
-	"./minipage" -outline-in-sidebar -readme-to-index -title "minipage - Minimal Static Page Generator" README.md > docs/index.html
-	"./minipage" -outline-in-sidebar -readme-to-index -title "minipage - Minimal Static Page Generator" README_ja.md > docs/index_ja.html
-	"./minipage" -outline-in-sidebar -readme-to-index -title "CHANGELOG" CHANGELOG.md > docs/CHANGELOG.html
-	"./minipage" -outline-in-sidebar -readme-to-index -title "CHANGELOG" CHANGELOG_ja.md > docs/CHANGELOG_ja.html
+	"./minipage" -timestamp-of README.md -outline-in-sidebar -readme-to-index -title "minipage - Minimal Static Page Generator" README.md > docs/index.html
+	"./minipage" -timestamp-of README_ja.md -outline-in-sidebar -readme-to-index -title "minipage - Minimal Static Page Generator" README_ja.md > docs/index_ja.html
+	"./minipage" -timestamp-of CHANGELOG.md -outline-in-sidebar -readme-to-index -title "CHANGELOG" CHANGELOG.md > docs/CHANGELOG.html
+	"./minipage" -timestamp-of CHANGELOG_ja.md -outline-in-sidebar -readme-to-index -title "CHANGELOG" CHANGELOG_ja.md > docs/CHANGELOG_ja.html
 
 readme:
 	$(GO) run github.com/hymkor/example-into-readme@latest

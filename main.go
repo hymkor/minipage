@@ -38,6 +38,7 @@ type Markdown struct {
 	goldmark.Markdown
 	linkRewriters []func([]byte) []byte
 
+	TimeStampOf   string `flag:"timestamp-of,Set dcterms.modified from the specified file's modification time."`
 	Sidebar       string `flag:"sidebar,Include a Markdown file as the sidebar"`
 	CSS           string `flag:"css,Specify a custom CSS URL (default: GitHub-like CSS)."`
 	Title         string `flag:"title,Specify the page title"`
@@ -157,13 +158,23 @@ func (M *Markdown) fromFile(path string, w io.Writer) ([]byte, error) {
 
 // Make generates an HTML page from the given Markdown file paths.
 // The sidebar argument specifies the path to a sidebar Markdown file.
-// The bodies argument is a list of paths to main content Markdown files.
+// The fnames argument is a list of paths to main content Markdown files.
 // The title argument specifies the HTML <title> element content.
 // The generated HTML is written to the writer w.
-func (M *Markdown) Make(bodies []string, title string, w io.Writer) error {
+func (M *Markdown) Make(fnames []string, title string, w io.Writer) error {
 	fmt.Fprintln(w, `<!DOCTYPE html><html><head>`)
 	if title != "" {
 		fmt.Fprintf(w, "<title>%s</title>\n", html.EscapeString(title))
+	}
+	if M.TimeStampOf != "" {
+		stat, err := os.Stat(M.TimeStampOf)
+		if err != nil {
+			return err
+		}
+		modTime := stat.ModTime()
+		fmt.Fprintf(w,
+			"<meta name=\"dcterms.modified\" content=\"%s\" />\n",
+			modTime.Format("2006-01-02T15:04:05-07:00"))
 	}
 	if M.CSS != "" {
 		fmt.Fprintf(w, "<link rel=\"stylesheet\" href=\"%s\" />\n", M.CSS)
@@ -178,8 +189,8 @@ func (M *Markdown) Make(bodies []string, title string, w io.Writer) error {
 
 	fmt.Fprintln(w, "<div class=\"main markdown-body\">")
 	source := []byte{}
-	for _, body := range bodies {
-		if src, err := M.fromFile(body, w); err != nil {
+	for _, fname := range fnames {
+		if src, err := M.fromFile(fname, w); err != nil {
 			return err
 		} else {
 			source = append(source, src...)

@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	_ "embed"
+	"errors"
 	"flag"
 	"fmt"
 	"html"
@@ -10,6 +11,7 @@ import (
 	"os"
 	"regexp"
 	"runtime"
+	"time"
 
 	"github.com/yuin/goldmark"
 	"github.com/yuin/goldmark-meta"
@@ -21,6 +23,7 @@ import (
 
 	"github.com/hymkor/exregexp-go"
 	"github.com/hymkor/goldmark-mb-headingids"
+	"github.com/hymkor/struct2flag"
 
 	"github.com/hymkor/minipage/internal/outline"
 )
@@ -36,6 +39,16 @@ var ourCss string
 type Markdown struct {
 	goldmark.Markdown
 	linkRewriters []func([]byte) []byte
+
+	TimeStampOf   string `flag:"timestamp-of,Set dcterms.modified from the specified file's modification time."`
+	Sidebar       string `flag:"sidebar,Include a Markdown file as the sidebar"`
+	CSS           string `flag:"css,Specify a custom CSS URL (default: GitHub-like CSS)."`
+	Title         string `flag:"title,Specify the page title"`
+	AnchorText    string `flag:"anchor-text,Specify the anchor text"`
+	TitleFile     string `flag:"title-from-file,Read the HTML title from the specified file"`
+	ReadmeToIndex bool   `flag:"readme-to-index,Replace file names starting with 'README' with 'index' in relative anchor URLs"`
+	Outline       bool   `flag:"outline-in-sidebar,Output the outline in the sidebar"`
+	OutputFile    string `flag:"o,Write output to the specified file and set its modification time."`
 }
 
 type customTexter []byte
@@ -50,7 +63,7 @@ func (c customTexter) AnchorText(h *anchor.HeaderInfo) []byte {
 // New creates a new Markdown instance.
 // The anchorText argument specifies the text to be used for anchor links next to headings (e.g., "#").
 // If an empty string is given, anchor links will not be generated.
-func New(anchorText string) *Markdown {
+func (M *Markdown) SetupGoldmark() {
 	ext := []goldmark.Extender{
 		extension.Table,
 		extension.NewLinkify(
@@ -63,9 +76,9 @@ func New(anchorText string) *Markdown {
 		extension.Strikethrough,
 		meta.New(meta.WithTable()),
 	}
-	if anchorText != "" {
+	if M.AnchorText != "" {
 		ext = append(ext, &anchor.Extender{
-			Texter:     customTexter(anchorText),
+			Texter:     customTexter(M.AnchorText),
 			Attributer: anchor.Attributes{"class": "permalink"}})
 	}
 	options := []goldmark.Option{
@@ -77,9 +90,7 @@ func New(anchorText string) *Markdown {
 			ghtml.WithUnsafe(),
 		),
 	}
-	return &Markdown{
-		Markdown: goldmark.New(options...),
-	}
+	M.Markdown = goldmark.New(options...)
 }
 
 var (
@@ -150,16 +161,27 @@ func (M *Markdown) fromFile(path string, w io.Writer) ([]byte, error) {
 
 // Make generates an HTML page from the given Markdown file paths.
 // The sidebar argument specifies the path to a sidebar Markdown file.
-// The bodies argument is a list of paths to main content Markdown files.
+// The fnames argument is a list of paths to main content Markdown files.
 // The title argument specifies the HTML <title> element content.
 // The generated HTML is written to the writer w.
-func (M *Markdown) Make(bodies []string, sidebar, css, title string, outlineFlag bool, w io.Writer) error {
+func (M *Markdown) Make(fnames []string, title string, w io.Writer) (time.Time, error) {
+	var modTime time.Time
 	fmt.Fprintln(w, `<!DOCTYPE html><html><head>`)
 	if title != "" {
 		fmt.Fprintf(w, "<title>%s</title>\n", html.EscapeString(title))
 	}
-	if css != "" {
-		fmt.Fprintf(w, "<link rel=\"stylesheet\" href=\"%s\" />\n", css)
+	if M.TimeStampOf != "" {
+		stat, err := os.Stat(M.TimeStampOf)
+		if err != nil {
+			return modTime, err
+		}
+		modTime = stat.ModTime()
+		fmt.Fprintf(w,
+			"<meta name=\"dcterms.modified\" content=\"%s\" />\n",
+			modTime.Format("2006-01-02T15:04:05-07:00"))
+	}
+	if M.CSS != "" {
+		fmt.Fprintf(w, "<link rel=\"stylesheet\" href=\"%s\" />\n", M.CSS)
 	} else {
 		io.WriteString(w, "<style type=\"text/css\">\n")
 		io.WriteString(w, gitHubCss)
@@ -171,38 +193,38 @@ func (M *Markdown) Make(bodies []string, sidebar, css, title string, outlineFlag
 
 	fmt.Fprintln(w, "<div class=\"main markdown-body\">")
 	source := []byte{}
-	for _, body := range bodies {
-		if src, err := M.fromFile(body, w); err != nil {
-			return err
+	for _, fname := range fnames {
+		if src, err := M.fromFile(fname, w); err != nil {
+			return modTime, err
 		} else {
 			source = append(source, src...)
 		}
 	}
 	fmt.Fprintln(w, "</div><!-- \"main\" -->")
 
-	if sidebar != "" || outlineFlag {
+	if M.Sidebar != "" || M.Outline {
 		fmt.Fprintln(w, "<div class=\"sidebar markdown-body\">")
 		defer fmt.Fprintln(w, "</div><!-- \"sidebar\" -->")
 
-		if outlineFlag {
+		if M.Outline {
 			headers, err := outline.FromReader(bytes.NewReader(source))
 			if err != nil {
-				return err
+				return modTime, err
 			}
 			var b bytes.Buffer
 			outline.List(headers, "", "\n", &b)
 			outlineMarkdown := b.Bytes()
 			if _, err = M.fromBytes(outlineMarkdown, w); err != nil {
-				return err
+				return modTime, err
 			}
 		}
-		if sidebar != "" {
-			if _, err := M.fromFile(sidebar, w); err != nil {
-				return err
+		if M.Sidebar != "" {
+			if _, err := M.fromFile(M.Sidebar, w); err != nil {
+				return modTime, err
 			}
 		}
 	}
-	return nil
+	return modTime, nil
 }
 
 // EnableReadmeToIndex enables URL rewriting so that links ending with "README" are rewritten to "index".
@@ -212,45 +234,49 @@ func (M *Markdown) EnableReadmeToIndex() {
 	})
 }
 
-var (
-	flagSidebar    = flag.String("sidebar", "", "Include a Markdown file as the sidebar")
-	flagCSS        = flag.String("css", "", "Specify a custom CSS URL (default: GitHub-like CSS).")
-	flagTitle      = flag.String("title", "", "Specify the page title")
-	flagAnchorText = flag.String("anchor-text", "", "Specify the anchor text")
-	flagTitleFile  = flag.String("title-from-file", "", "Read the HTML title from the specified `file`")
-
-	flagReadmeToIndex = flag.Bool("readme-to-index", false,
-		"Replace file names starting with 'README' with 'index' in relative anchor URLs")
-	flagOutline = flag.Bool("outline-in-sidebar", false, "Output the outline in the sidebar")
-)
-
-func mains(args []string) error {
-	m := New(*flagAnchorText)
+func (m *Markdown) Run(args []string) error {
 	if len(args) <= 0 {
 		fmt.Fprintf(os.Stderr, "minipage %s-%s-%s/%s\n\n",
 			version, runtime.GOOS, runtime.GOARCH, runtime.Version())
 		flag.Usage()
 		return nil
 	}
-	if *flagReadmeToIndex {
+	m.SetupGoldmark()
+	if m.ReadmeToIndex {
 		m.EnableReadmeToIndex()
 	}
-	title := *flagTitle
-	if title == "" && *flagTitleFile != "" {
-		if b, err := readFileOrStdin(*flagTitleFile); err != nil {
+	title := m.Title
+	if title == "" && m.TitleFile != "" {
+		if b, err := readFileOrStdin(m.TitleFile); err != nil {
 			return err
 		} else {
 			title = string(b)
 		}
 	}
-	return m.Make(args, *flagSidebar, *flagCSS, title, *flagOutline, os.Stdout)
+	if m.OutputFile != "" {
+		fd, err := os.Create(m.OutputFile)
+		if err != nil {
+			return err
+		}
+		modTime, err := m.Make(args, title, fd)
+		err1 := fd.Close()
+		var err2 error
+		if !modTime.IsZero() {
+			err2 = os.Chtimes(m.OutputFile, modTime, modTime)
+		}
+		return errors.Join(err, err1, err2)
+	}
+	_, err := m.Make(args, title, os.Stdout)
+	return err
 }
 
 var version string
 
 func main() {
+	var m Markdown
+	struct2flag.BindDefault(&m)
 	flag.Parse()
-	if err := mains(flag.Args()); err != nil {
+	if err := m.Run(flag.Args()); err != nil {
 		fmt.Fprintln(os.Stderr, err.Error())
 		os.Exit(1)
 	}

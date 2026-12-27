@@ -3,6 +3,8 @@ github.com/hymkor/exregexp-go v0.2.0 h1:tyIB8S9gpUwiBi3aDXXXL2yIXqTMWZzW3hs+UNDq
 github.com/hymkor/exregexp-go v0.2.0/go.mod h1:bm661vkJcg9TbcYNr7QOcOgGlr+Jxy1Qb84YjVON3bg=
 github.com/hymkor/goldmark-mb-headingids v0.0.0-20250929070502-a3ed1c4deb18 h1:zK2eQQf5cE2EeaVypbjcwEIXS12cBzgUx+iPXBVlRgw=
 github.com/hymkor/goldmark-mb-headingids v0.0.0-20250929070502-a3ed1c4deb18/go.mod h1:DD/MZX8cM6lHKjpZ7wmA1GW0sOmCwr2NvWKcqjzadlo=
+github.com/hymkor/struct2flag v0.2.0 h1:aHwxThkvxVnidAnMnSHCPFboMnL9BfsyR9BjGqcM9X8=
+github.com/hymkor/struct2flag v0.2.0/go.mod h1:Je1TEampOZlaARtEv1LFIuw1dVT1BZmIa1swu8NZh2M=
 github.com/pmezard/go-difflib v1.0.0 h1:4DBwDE0NGyQoBHbLQYPwSUPoCMWR5BEzIk/f1lZbAQM=
 github.com/stretchr/testify v1.8.1 h1:w7B6lhMri9wdJUVmEZPGGhZzrYTPvgJArz7wNPgYKsk=
 github.com/yuin/goldmark v1.7.8 h1:iERMLn0/QJeHFhxSt3p6PeN9mGnvIKSpG9YYorDMnic=

@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	_ "embed"
+	"errors"
 	"flag"
 	"fmt"
 	"html"
@@ -10,6 +11,7 @@ import (
 	"os"
 	"regexp"
 	"runtime"
+	"time"
 
 	"github.com/yuin/goldmark"
 	"github.com/yuin/goldmark-meta"
@@ -46,6 +48,7 @@ type Markdown struct {
 	TitleFile     string `flag:"title-from-file,Read the HTML title from the specified file"`
 	ReadmeToIndex bool   `flag:"readme-to-index,Replace file names starting with 'README' with 'index' in relative anchor URLs"`
 	Outline       bool   `flag:"outline-in-sidebar,Output the outline in the sidebar"`
+	OutputFile    string `flag:"o,Write output to the specified file and set its modification time."`
 }
 
 type customTexter []byte
@@ -161,7 +164,8 @@ func (M *Markdown) fromFile(path string, w io.Writer) ([]byte, error) {
 // The fnames argument is a list of paths to main content Markdown files.
 // The title argument specifies the HTML <title> element content.
 // The generated HTML is written to the writer w.
-func (M *Markdown) Make(fnames []string, title string, w io.Writer) error {
+func (M *Markdown) Make(fnames []string, title string, w io.Writer) (time.Time, error) {
+	var modTime time.Time
 	fmt.Fprintln(w, `<!DOCTYPE html><html><head>`)
 	if title != "" {
 		fmt.Fprintf(w, "<title>%s</title>\n", html.EscapeString(title))
@@ -169,9 +173,9 @@ func (M *Markdown) Make(fnames []string, title string, w io.Writer) error {
 	if M.TimeStampOf != "" {
 		stat, err := os.Stat(M.TimeStampOf)
 		if err != nil {
-			return err
+			return modTime, err
 		}
-		modTime := stat.ModTime()
+		modTime = stat.ModTime()
 		fmt.Fprintf(w,
 			"<meta name=\"dcterms.modified\" content=\"%s\" />\n",
 			modTime.Format("2006-01-02T15:04:05-07:00"))
@@ -191,7 +195,7 @@ func (M *Markdown) Make(fnames []string, title string, w io.Writer) error {
 	source := []byte{}
 	for _, fname := range fnames {
 		if src, err := M.fromFile(fname, w); err != nil {
-			return err
+			return modTime, err
 		} else {
 			source = append(source, src...)
 		}
@@ -205,22 +209,22 @@ func (M *Markdown) Make(fnames []string, title string, w io.Writer) error {
 		if M.Outline {
 			headers, err := outline.FromReader(bytes.NewReader(source))
 			if err != nil {
-				return err
+				return modTime, err
 			}
 			var b bytes.Buffer
 			outline.List(headers, "", "\n", &b)
 			outlineMarkdown := b.Bytes()
 			if _, err = M.fromBytes(outlineMarkdown, w); err != nil {
-				return err
+				return modTime, err
 			}
 		}
 		if M.Sidebar != "" {
 			if _, err := M.fromFile(M.Sidebar, w); err != nil {
-				return err
+				return modTime, err
 			}
 		}
 	}
-	return nil
+	return modTime, nil
 }
 
 // EnableReadmeToIndex enables URL rewriting so that links ending with "README" are rewritten to "index".
@@ -249,7 +253,21 @@ func (m *Markdown) Run(args []string) error {
 			title = string(b)
 		}
 	}
-	return m.Make(args, title, os.Stdout)
+	if m.OutputFile != "" {
+		fd, err := os.Create(m.OutputFile)
+		if err != nil {
+			return err
+		}
+		modTime, err := m.Make(args, title, fd)
+		err1 := fd.Close()
+		var err2 error
+		if !modTime.IsZero() {
+			err2 = os.Chtimes(m.OutputFile, modTime, modTime)
+		}
+		return errors.Join(err, err1, err2)
+	}
+	_, err := m.Make(args, title, os.Stdout)
+	return err
 }
 
 var version string

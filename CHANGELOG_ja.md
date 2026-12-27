@@ -3,6 +3,7 @@ CHANGELOG
 [English](./CHANGELOG.md) / **Japanese** / [Top](./README.md)
 
 - ネストされたリストのスペースを改善 (#12)
+- `-timestamp-of` オプションで `dcterms.modified` の参照元ファイルを指定できるようにし、`-o` オプションで出力先ファイルへの書き込みと更新日時の設定を可能にした。 (#13)
 
 v0.13.0
 -------

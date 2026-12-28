@@ -49,6 +49,7 @@ type Markdown struct {
 	ReadmeToIndex bool   `flag:"readme-to-index,Replace file names starting with 'README' with 'index' in relative anchor URLs"`
 	Outline       bool   `flag:"outline-in-sidebar,Output the outline in the sidebar"`
 	OutputFile    string `flag:"o,Write output to the specified file and set its modification time."`
+	RSS           string `flag:"rss,Specify a RSS URL"`
 }
 
 type customTexter []byte
@@ -167,6 +168,9 @@ func (M *Markdown) fromFile(path string, w io.Writer) ([]byte, error) {
 func (M *Markdown) Make(fnames []string, title string, w io.Writer) (time.Time, error) {
 	var modTime time.Time
 	fmt.Fprintln(w, `<!DOCTYPE html><html><head>`)
+	if M.RSS != "" {
+		fmt.Fprintf(w, "<link rel=\"alternate\" type=\"application/rss+xml\" title=\"RSS Feed\" href=\"%s\">\n", M.RSS)
+	}
 	if title != "" {
 		fmt.Fprintf(w, "<title>%s</title>\n", html.EscapeString(title))
 	}

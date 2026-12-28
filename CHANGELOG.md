@@ -4,7 +4,7 @@ Changelog
 
 - Improve spacing in nested lists, including lists with blank lines between items (#12)
 - Add `-timestamp-of` to specify the source file for `dcterms.modified` metadata, and `-o` to write output to a file with its modification time set accordingly. (#13)
-- Add `-rss` to specify a RSS URL (#14)
+- Add `-rss` to specify a RSS URL (#14, #15)
 
 v0.13.0
 -------

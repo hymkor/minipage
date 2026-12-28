@@ -169,7 +169,7 @@ func (M *Markdown) Make(fnames []string, title string, w io.Writer) (time.Time, 
 	var modTime time.Time
 	fmt.Fprintln(w, `<!DOCTYPE html><html><head>`)
 	if M.RSS != "" {
-		fmt.Fprintf(w, "<link rel=\"alternate\" type=\"application/rss+xml\" title=\"RSS Feed\" href=\"%s\">\n", M.RSS)
+		fmt.Fprintf(w, "<link rel=\"alternate\" type=\"application/rss+xml\" title=\"RSS Feed\" href=\"%s\" />\n", M.RSS)
 	}
 	if title != "" {
 		fmt.Fprintf(w, "<title>%s</title>\n", html.EscapeString(title))

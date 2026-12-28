@@ -42,6 +42,9 @@ dist:
 clean:
 	$(DEL) *.zip $(NAME)$(EXE)
 
+bump:
+	$(GO) run github.com/hymkor/latest-notes@latest -suffix "-goinstall" -gosrc main CHANGELOG*.md > version.go
+
 manifest:
 	$(GO) run github.com/hymkor/make-scoop-manifest@latest *-windows-*.zip > $(NAME).json
 

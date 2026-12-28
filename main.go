@@ -274,8 +274,6 @@ func (m *Markdown) Run(args []string) error {
 	return err
 }
 
-var version string
-
 func main() {
 	var m Markdown
 	struct2flag.BindDefault(&m)

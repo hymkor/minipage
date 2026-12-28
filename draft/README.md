@@ -67,6 +67,7 @@ minipage {options} SOURCE1 [SOURCE2 ...] > OUTPUT.html
 - `-outline-in-sidebar` — Output the outline in the sidebar
 - `-timestamp-of string` — Set dcterms.modified from the specified file's modification time.
 - `-o string` — Write output to the specified file and set its modification time.
+- `-rss string` - Specify a RSS URL
 
 ## Example
 

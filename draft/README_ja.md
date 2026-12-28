@@ -74,6 +74,7 @@ minipage {options} SOURCE1 [SOURCE2 ...] > OUTPUT.html
 - `-outline-in-sidebar` — サイドバーに目次を出力します。
 - `-timestamp-of string` — 指定したファイルの更新日時を dcterms.modified に設定する
 - `-o string` — 指定したファイルに出力し、更新日時も設定する。
+- `-rss string` - RSS の URL を指定します。
 
 ## 使用例
 

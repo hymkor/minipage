@@ -5,6 +5,10 @@ Changelog
 - Improve spacing in nested lists, including lists with blank lines between items (#12)
 - Add `-timestamp-of` to specify the source file for `dcterms.modified` metadata, and `-o` to write output to a file with its modification time set accordingly. (#13)
 - Add `-rss` to specify a RSS URL (#14, #15)
+- Use the latest Go version for builds, even if Go 1.20.14 is installed, to avoid slow builds. (#16)
+- Display the version number when built with `go build`, not only with `make`. (#16)
+- Show the same message when invoked with no arguments or with `-h`. (#16)
+- Use `index(_ja).md` as both the draft for the next version of `README(_ja).md` and the source for `docs/index(_ja).html`. (#16)
 
 v0.13.0
 -------

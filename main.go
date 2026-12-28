@@ -240,8 +240,6 @@ func (M *Markdown) EnableReadmeToIndex() {
 
 func (m *Markdown) Run(args []string) error {
 	if len(args) <= 0 {
-		fmt.Fprintf(os.Stderr, "minipage %s-%s-%s/%s\n\n",
-			version, runtime.GOOS, runtime.GOARCH, runtime.Version())
 		flag.Usage()
 		return nil
 	}
@@ -274,11 +272,18 @@ func (m *Markdown) Run(args []string) error {
 	return err
 }
 
-var version string
-
 func main() {
+	flag.Usage = func() {
+		fmt.Fprintf(
+			flag.CommandLine.Output(),
+			"minipage %s-%s-%s/%s\n\n",
+			version, runtime.GOOS, runtime.GOARCH, runtime.Version())
+		flag.PrintDefaults()
+	}
+
 	var m Markdown
 	struct2flag.BindDefault(&m)
+
 	flag.Parse()
 	if err := m.Run(flag.Args()); err != nil {
 		fmt.Fprintln(os.Stderr, err.Error())

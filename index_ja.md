@@ -126,6 +126,29 @@ docs:
 
 この例では、Markdown のソースファイルから、GitHub Pages で公開するためのシンプルな HTML ページを生成しています。
 
+### 更新日時の引き継ぎ
+
+Markdown ソースファイルの更新日時を HTML ファイルに引き継ぐには、`-timestamp-of` と `-o` が便利です。
+
+(GNU Make と CMD.EXE による例)
+
+```makefile
+docs:
+	for %%I in ($(MDDIR)\*.md) do minipage -o "$(HTMLDIR)\%%~nI.html" -timestamp-of "%%~I" -title "A single file wiki wifky - %%~nI" -rss "rss.xml" -css "default.css" -readme-to-index -sidebar $(NEWDIR)\Sidebar.md $(MDDIR)\Header.md $(NEWDIR)/caution.md "%%~I"
+```
+
+`-timestamp-of` は、指定したファイルの更新日時を、次のような形式で HTML の `head` 要素内に埋め込みます。
+
+```html
+<meta name="dcterms.modified" content="2026-12-29T13:01:35+09:00" />
+```
+
+ソースファイルを自動的に選択すればよさそうですが、ヘッダー・本文・フッターなど、複数の Markdown ファイルを組み合わせて一つの HTML を生成する場合もあるため、参照するファイルを明示する仕様にしています。
+
+また、標準出力へのリダイレクトの代わりに `-o ファイル名` を指定すると、HTML ファイルを直接出力し、その更新日時も `-timestamp-of` で指定したファイルと同じ日時に設定します。
+
+これらの機能は、HTML ファイルの更新日時をもとに RSS Feed を生成する場合などに便利です。
+
 ## 技術的な詳細
 
 - **Markdown から HTML への変換:** Go 言語で実装された、CommonMark 準拠の拡張性・構造性に優れた Markdown パーサー [goldmark](https://github.com/yuin/goldmark) を使用しています。

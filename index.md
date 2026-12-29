@@ -117,6 +117,29 @@ docs:
 
 This example generates clean HTML pages from Markdown source files for use with GitHub Pages.
 
+### Preserving Modification Times
+
+The `-timestamp-of` and `-o` options are useful for carrying the modification time of a Markdown source file over to the generated HTML file.
+
+(Example using GNU Make and CMD.EXE)
+
+```
+docs:
+	for %%I in ($(MDDIR)\*.md) do minipage -o "$(HTMLDIR)\%%~nI.html" -timestamp-of "%%~I" -title "A single file wiki wifky - %%~nI" -rss "rss.xml" -css "default.css" -readme-to-index -sidebar $(NEWDIR)\Sidebar.md $(MDDIR)\Header.md $(NEWDIR)/caution.md "%%~I"
+```
+
+`-timestamp-of` embeds the modification time of the specified file in the HTML document's `head` element as follows:
+
+```
+<meta name="dcterms.modified" content="2026-12-29T13:01:35+09:00" />
+```
+
+It might seem convenient to automatically select a source file, but this option requires an explicit file name because a single HTML document may be generated from multiple Markdown files, such as a header, body, and footer.
+
+Also, instead of redirecting standard output, you can use `-o filename` to write the HTML directly to a file. This also sets the modification time of the output file to match that of the file specified with `-timestamp-of`.
+
+These options are useful, for example, when generating an RSS feed based on the modification times of HTML files.
+
 ## Technical Details
 
 - **Markdown to HTML Conversion:** Powered by [goldmark](https://github.com/yuin/goldmark), a CommonMark-compliant Markdown parser written in Go that is easy to extend and well-structured.

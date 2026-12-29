@@ -1,6 +1,10 @@
-Changelog
+CHANGELOG
 =========
 **English** / [Japanese](./CHANGELOG_ja.md) / [Top](./README.md)
+
+v0.14.0
+-------
+Dec 29, 2026
 
 - Improve spacing in nested lists, including lists with blank lines between items (#12)
 - Add `-mtime-from` to specify the source file for `dcterms.modified` metadata, and `-o` to write output to a file with its modification time set accordingly. (#13, #17)

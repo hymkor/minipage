@@ -2,6 +2,10 @@ CHANGELOG
 =========
 [English](./CHANGELOG.md) / **Japanese** / [Top](./README.md)
 
+v0.14.0
+-------
+Dec 29, 2026
+
 - ネストされたリストのスペースを改善 (#12)
 - `-mtime-from` オプションで `dcterms.modified` の参照元ファイルを指定できるようにし、`-o` オプションで出力先ファイルへの書き込みと更新日時の設定を可能にした。 (#13, #17)
 - RSS の URL を指定するオプション -rss を追加 (#14, #15)

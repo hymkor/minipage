@@ -62,9 +62,12 @@ minipage {options} SOURCE1 [SOURCE2 ...] > OUTPUT.html
 - `-css CSSURL` — Specify a custom CSS URL (default: GitHub-like CSS).
 - `-title TITLE` — Specify the page title.
 - `-anchor-text string` — Specify the anchor text (default `""`).
-- `-title-from-file file` - Read the HTML title from the specified file
-- `-readme-to-index` - Replace file names starting with 'README' with 'index' in relative anchor URLs
-- `-outline-in-sidebar` - Output the outline in the sidebar
+- `-title-from-file file` — Read the HTML title from the specified file
+- `-readme-to-index` — Replace file names starting with 'README' with 'index' in relative anchor URLs
+- `-outline-in-sidebar` — Output the outline in the sidebar
+- `-mtime-from` — Use the specified file's modification time for metadata and output."`
+- `-o string` — Write output to the specified file.
+- `-rss string` — Specify a RSS URL
 
 ## Example
 
@@ -113,6 +116,29 @@ docs:
 ```
 
 This example generates clean HTML pages from Markdown source files for use with GitHub Pages.
+
+### Using Source File Modification Times
+
+The `-mtime-from` option is useful for reflecting the modification time of a Markdown source file in the generated HTML.
+
+(Example using GNU Make and CMD.EXE)
+
+```makefile
+docs:
+	for %%I in ($(MDDIR)\*.md) do minipage -o "$(HTMLDIR)\%%~nI.html" -mtime-from "%%~I" -title "A single file wiki wifky - %%~nI" -rss "rss.xml" -css "default.css" -readme-to-index -sidebar $(NEWDIR)\Sidebar.md $(MDDIR)\Header.md $(NEWDIR)/caution.md "%%~I"
+```
+
+`-mtime-from` embeds the modification time of the specified file in the HTML document's `head` element as follows:
+
+```html
+<meta name="dcterms.modified" content="2026-12-29T13:01:35+09:00" />
+```
+
+It might seem convenient to select a source file automatically, but an explicit file name is required because a single HTML document may be generated from multiple Markdown files, such as a header, body, and footer.
+
+The `-o filename` option writes the HTML to the specified file instead of standard output. When `-mtime-from` is also specified, the modification time of the output file is set to match that of the specified source file.
+
+These options are useful, for example, when generating an RSS feed based on the modification times of HTML files.
 
 ## Technical Details
 

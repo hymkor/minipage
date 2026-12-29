@@ -3,10 +3,12 @@ ifeq ($(OS),Windows_NT)
     SET=set
     DEL=del
     NUL=nul
+    CP=copy
 else
     SET=export
     DEL=rm
     NUL=/dev/null
+    CP=cp
 endif
 
 GO=go

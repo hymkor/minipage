@@ -1,5 +1,6 @@
 <!DOCTYPE html><html><head>
-<title>minipage - Minimal Static Page Generator</title>
+<title>Minipage - Minimal Static Page Generator (index)</title>
+<meta name="dcterms.modified" content="2026-12-29T17:10:01+09:00" />
 <style type="text/css">
 .markdown-body {
     font-family: -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif,"Apple Color Emoji","Segoe UI Emoji";
@@ -29,10 +30,30 @@
     font-weight: 600;
 }
 
-.markdown-body p,
+.markdown-body p {
+    margin: 0 0 1em;
+}
+
 .markdown-body ul,
 .markdown-body ol {
     margin: 0 0 1em;
+    padding-left: 2em;
+}
+
+.markdown-body ul ul,
+.markdown-body ul ol,
+.markdown-body ol ul,
+.markdown-body ol ol {
+    margin-top: 0;
+    margin-bottom: 0;
+}
+
+.markdown-body li > p {
+    margin-top: 1em;
+}
+
+.markdown-body li + li {
+    margin-top: .25em;
 }
 
 .markdown-body a {
@@ -177,9 +198,12 @@ scoop install hymkor/minipage
 <li><code>-css CSSURL</code> — Specify a custom CSS URL (default: GitHub-like CSS).</li>
 <li><code>-title TITLE</code> — Specify the page title.</li>
 <li><code>-anchor-text string</code> — Specify the anchor text (default <code>&quot;&quot;</code>).</li>
-<li><code>-title-from-file file</code> - Read the HTML title from the specified file</li>
-<li><code>-readme-to-index</code> - Replace file names starting with 'README' with 'index' in relative anchor URLs</li>
-<li><code>-outline-in-sidebar</code> - Output the outline in the sidebar</li>
+<li><code>-title-from-file file</code> — Read the HTML title from the specified file</li>
+<li><code>-readme-to-index</code> — Replace file names starting with 'README' with 'index' in relative anchor URLs</li>
+<li><code>-outline-in-sidebar</code> — Output the outline in the sidebar</li>
+<li><code>-mtime-from</code> — Use the specified file's modification time for metadata and output.&quot;`</li>
+<li><code>-o string</code> — Write output to the specified file.</li>
+<li><code>-rss string</code> — Specify a RSS URL</li>
 </ul>
 <h2 id="example">Example</h2>
 <h3 id="basic-multi-file-generation">Basic multi-file generation</h3>
@@ -208,6 +232,18 @@ minipage &quot;&lt;img src='logo.png' align='left' width='100' /&gt;&quot; READM
 	&quot;./minipage&quot; -outline-in-sidebar -readme-to-index -title &quot;CHANGELOG&quot; CHANGELOG_ja.md &gt; docs/CHANGELOG_ja.html
 </code></pre>
 <p>This example generates clean HTML pages from Markdown source files for use with GitHub Pages.</p>
+<h3 id="using-source-file-modification-times">Using Source File Modification Times</h3>
+<p>The <code>-mtime-from</code> option is useful for reflecting the modification time of a Markdown source file in the generated HTML.</p>
+<p>(Example using GNU Make and CMD.EXE)</p>
+<pre><code class="language-makefile">docs:
+	for %%I in ($(MDDIR)\*.md) do minipage -o &quot;$(HTMLDIR)\%%~nI.html&quot; -mtime-from &quot;%%~I&quot; -title &quot;A single file wiki wifky - %%~nI&quot; -rss &quot;rss.xml&quot; -css &quot;default.css&quot; -readme-to-index -sidebar $(NEWDIR)\Sidebar.md $(MDDIR)\Header.md $(NEWDIR)/caution.md &quot;%%~I&quot;
+</code></pre>
+<p><code>-mtime-from</code> embeds the modification time of the specified file in the HTML document's <code>head</code> element as follows:</p>
+<pre><code class="language-html">&lt;meta name=&quot;dcterms.modified&quot; content=&quot;2026-12-29T13:01:35+09:00&quot; /&gt;
+</code></pre>
+<p>It might seem convenient to select a source file automatically, but an explicit file name is required because a single HTML document may be generated from multiple Markdown files, such as a header, body, and footer.</p>
+<p>The <code>-o filename</code> option writes the HTML to the specified file instead of standard output. When <code>-mtime-from</code> is also specified, the modification time of the output file is set to match that of the specified source file.</p>
+<p>These options are useful, for example, when generating an RSS feed based on the modification times of HTML files.</p>
 <h2 id="technical-details">Technical Details</h2>
 <ul>
 <li><strong>Markdown to HTML Conversion:</strong> Powered by <a href="https://github.com/yuin/goldmark">goldmark</a>, a CommonMark-compliant Markdown parser written in Go that is easy to extend and well-structured.</li>
@@ -254,7 +290,11 @@ minipage &quot;&lt;img src='logo.png' align='left' width='100' /&gt;&quot; READM
 <li><a href="#using-with-make">Using with <code>make</code></a></li>
 </ul>
 </li>
-<li><a href="#example-use-case">Example Use Case</a></li>
+<li><a href="#example-use-case">Example Use Case</a>
+<ul>
+<li><a href="#using-source-file-modification-times">Using Source File Modification Times</a></li>
+</ul>
+</li>
 <li><a href="#technical-details">Technical Details</a></li>
 <li><a href="#why-minipage">Why minipage?</a></li>
 <li><a href="#changelog">CHANGELOG</a></li>

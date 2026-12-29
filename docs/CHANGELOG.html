@@ -1,5 +1,6 @@
 <!DOCTYPE html><html><head>
-<title>CHANGELOG</title>
+<title>Minipage - Minimal Static Page Generator (CHANGELOG)</title>
+<meta name="dcterms.modified" content="2026-12-29T20:52:37+09:00" />
 <style type="text/css">
 .markdown-body {
     font-family: -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif,"Apple Color Emoji","Segoe UI Emoji";
@@ -29,10 +30,30 @@
     font-weight: 600;
 }
 
-.markdown-body p,
+.markdown-body p {
+    margin: 0 0 1em;
+}
+
 .markdown-body ul,
 .markdown-body ol {
     margin: 0 0 1em;
+    padding-left: 2em;
+}
+
+.markdown-body ul ul,
+.markdown-body ul ol,
+.markdown-body ol ul,
+.markdown-body ol ol {
+    margin-top: 0;
+    margin-bottom: 0;
+}
+
+.markdown-body li > p {
+    margin-top: 1em;
+}
+
+.markdown-body li + li {
+    margin-top: .25em;
 }
 
 .markdown-body a {
@@ -134,8 +155,19 @@ a.permalink:hover{
 </style>
 </head><body>
 <div class="main markdown-body">
-<h1 id="changelog">Changelog</h1>
+<h1 id="changelog">CHANGELOG</h1>
 <p><strong>English</strong> / <a href="./CHANGELOG_ja.html">Japanese</a> / <a href="./index.html">Top</a></p>
+<h2 id="v0140">v0.14.0</h2>
+<p>Dec 29, 2026</p>
+<ul>
+<li>Improve spacing in nested lists, including lists with blank lines between items (#12)</li>
+<li>Add <code>-mtime-from</code> to specify the source file for <code>dcterms.modified</code> metadata, and <code>-o</code> to write output to a file with its modification time set accordingly. (#13, #17)</li>
+<li>Add <code>-rss</code> to specify a RSS URL (#14, #15)</li>
+<li>Use the latest Go version for builds, even if Go 1.20.14 is installed, to avoid slow builds. (#16)</li>
+<li>Display the version number when built with <code>go build</code>, not only with <code>make</code>. (#16)</li>
+<li>Show the same message when invoked with no arguments or with <code>-h</code>. (#16)</li>
+<li>Use <code>index(_ja).md</code> as both the draft for the next version of <code>README(_ja).md</code> and the source for <code>docs/index(_ja).html</code>. (#16)</li>
+</ul>
 <h2 id="v0130">v0.13.0</h2>
 <p>Nov 19, 2026</p>
 <ul>
@@ -241,8 +273,9 @@ This is useful when generating links that point to <code>index.html</code> inste
 </div><!-- "main" -->
 <div class="sidebar markdown-body">
 <ul>
-<li><a href="#changelog">Changelog</a>
+<li><a href="#changelog">CHANGELOG</a>
 <ul>
+<li><a href="#v0140">v0.14.0</a></li>
 <li><a href="#v0130">v0.13.0</a></li>
 <li><a href="#v0120">v0.12.0</a></li>
 <li><a href="#v0111">v0.11.1</a></li>

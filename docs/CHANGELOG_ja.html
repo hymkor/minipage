@@ -1,5 +1,6 @@
 <!DOCTYPE html><html><head>
-<title>CHANGELOG</title>
+<title>Minipage - Minimal Static Page Generator (CHANGELOG_ja)</title>
+<meta name="dcterms.modified" content="2026-12-29T20:52:18+09:00" />
 <style type="text/css">
 .markdown-body {
     font-family: -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif,"Apple Color Emoji","Segoe UI Emoji";
@@ -29,10 +30,30 @@
     font-weight: 600;
 }
 
-.markdown-body p,
+.markdown-body p {
+    margin: 0 0 1em;
+}
+
 .markdown-body ul,
 .markdown-body ol {
     margin: 0 0 1em;
+    padding-left: 2em;
+}
+
+.markdown-body ul ul,
+.markdown-body ul ol,
+.markdown-body ol ul,
+.markdown-body ol ol {
+    margin-top: 0;
+    margin-bottom: 0;
+}
+
+.markdown-body li > p {
+    margin-top: 1em;
+}
+
+.markdown-body li + li {
+    margin-top: .25em;
 }
 
 .markdown-body a {
@@ -136,6 +157,17 @@ a.permalink:hover{
 <div class="main markdown-body">
 <h1 id="changelog">CHANGELOG</h1>
 <p><a href="./CHANGELOG.html">English</a> / <strong>Japanese</strong> / <a href="./index.html">Top</a></p>
+<h2 id="v0140">v0.14.0</h2>
+<p>Dec 29, 2026</p>
+<ul>
+<li>ネストされたリストのスペースを改善 (#12)</li>
+<li><code>-mtime-from</code> オプションで <code>dcterms.modified</code> の参照元ファイルを指定できるようにし、<code>-o</code> オプションで出力先ファイルへの書き込みと更新日時の設定を可能にした。 (#13, #17)</li>
+<li>RSS の URL を指定するオプション -rss を追加 (#14, #15)</li>
+<li>make によるビルドが遅いので、go1.20.14 がインストールされていても、最新の Go を使うようにした (#16)</li>
+<li>make ではなく、go build でビルドしても、バージョンナンバーが出るようにした (#16)</li>
+<li>引数ゼロの時も、<code>-h</code> を与えた時も同じメッセージを出るようにした (#16)</li>
+<li><code>index(_ja).md</code> を、次のバージョンの <code>README(_ja).md</code> のドラフトと、<code>docs/index(_ja).html</code> のソースを兼ねさせるようにした。 (#16)</li>
+</ul>
 <h2 id="v0130">v0.13.0</h2>
 <p>Nov 19, 2026</p>
 <ul>
@@ -242,6 +274,7 @@ a.permalink:hover{
 <ul>
 <li><a href="#changelog">CHANGELOG</a>
 <ul>
+<li><a href="#v0140">v0.14.0</a></li>
 <li><a href="#v0130">v0.13.0</a></li>
 <li><a href="#v0120">v0.12.0</a></li>
 <li><a href="#v0111">v0.11.1</a></li>

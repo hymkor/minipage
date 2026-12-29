@@ -1,5 +1,6 @@
 <!DOCTYPE html><html><head>
-<title>minipage - Minimal Static Page Generator</title>
+<title>Minipage - Minimal Static Page Generator (index_ja)</title>
+<meta name="dcterms.modified" content="2026-12-29T16:39:37+09:00" />
 <style type="text/css">
 .markdown-body {
     font-family: -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif,"Apple Color Emoji","Segoe UI Emoji";
@@ -29,10 +30,30 @@
     font-weight: 600;
 }
 
-.markdown-body p,
+.markdown-body p {
+    margin: 0 0 1em;
+}
+
 .markdown-body ul,
 .markdown-body ol {
     margin: 0 0 1em;
+    padding-left: 2em;
+}
+
+.markdown-body ul ul,
+.markdown-body ul ol,
+.markdown-body ol ul,
+.markdown-body ol ol {
+    margin-top: 0;
+    margin-bottom: 0;
+}
+
+.markdown-body li > p {
+    margin-top: 1em;
+}
+
+.markdown-body li + li {
+    margin-top: .25em;
 }
 
 .markdown-body a {
@@ -182,6 +203,9 @@ scoop install hymkor/minipage
 <li><code>-title-from-file file</code> — 指定したファイルから HTML のタイトルを読み込みます。</li>
 <li><code>-readme-to-index</code> — 相対アンカー URL のうち、ファイル名が <code>README</code> で始まるものを <code>index</code> に置き換えます。</li>
 <li><code>-outline-in-sidebar</code> — サイドバーに目次を出力します。</li>
+<li><code>-mtime-from string</code> — 指定したファイルの更新日時を属性や出力に使う。</li>
+<li><code>-o string</code> — 指定したファイルに出力する。</li>
+<li><code>-rss string</code> - RSS の URL を指定します。</li>
 </ul>
 <h2 id="%E4%BD%BF%E7%94%A8%E4%BE%8B">使用例</h2>
 <h3 id="%E8%A4%87%E6%95%B0%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB%E3%81%8B%E3%82%89%E3%81%AE%E5%9F%BA%E6%9C%AC%E7%9A%84%E3%81%AA%E7%94%9F%E6%88%90">複数ファイルからの基本的な生成</h3>
@@ -211,6 +235,18 @@ minipage &quot;&lt;img src='logo.png' align='left' width='100' /&gt;&quot; READM
 	&quot;./minipage&quot; -outline-in-sidebar -readme-to-index -title &quot;CHANGELOG&quot; CHANGELOG_ja.md &gt; docs/CHANGELOG_ja.html
 </code></pre>
 <p>この例では、Markdown のソースファイルから、GitHub Pages で公開するためのシンプルな HTML ページを生成しています。</p>
+<h3 id="%E3%82%BD%E3%83%BC%E3%82%B9%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB%E3%81%AE%E6%9B%B4%E6%96%B0%E6%97%A5%E6%99%82%E3%81%AB%E3%81%A4%E3%81%84%E3%81%A6">ソースファイルの更新日時について</h3>
+<p>Markdown ソースファイルの更新日時を HTML に反映させるには、<code>-mtime-from</code> オプションが便利です。</p>
+<p>(GNU Make と CMD.EXE による例)</p>
+<pre><code class="language-makefile">docs:
+	for %%I in ($(MDDIR)\*.md) do minipage -o &quot;$(HTMLDIR)\%%~nI.html&quot; -mtime-from &quot;%%~I&quot; -title &quot;A single file wiki wifky - %%~nI&quot; -rss &quot;rss.xml&quot; -css &quot;default.css&quot; -readme-to-index -sidebar $(NEWDIR)\Sidebar.md $(MDDIR)\Header.md $(NEWDIR)/caution.md &quot;%%~I&quot;
+</code></pre>
+<p><code>-mtime-from</code> は、指定したファイルの更新日時を、次のような形式で HTML の <code>head</code> 要素内に埋め込みます。</p>
+<pre><code class="language-html">&lt;meta name=&quot;dcterms.modified&quot; content=&quot;2026-12-29T13:01:35+09:00&quot; /&gt;
+</code></pre>
+<p>ソースファイルを自動的に選択すればよさそうですが、ヘッダー・本文・フッターなど、複数の Markdown ファイルを組み合わせて一つの HTML を生成する場合もあるため、参照するファイルを明示する仕様にしています。</p>
+<p>また、<code>-o ファイル名</code> を指定すると、標準出力の代わりに指定したファイルへ HTML を出力します。このとき <code>-mtime-from</code> も指定されていれば、出力ファイル自体の更新日時も参照元ファイルと同じ日時に設定します。</p>
+<p>これらの機能は、HTML ファイルの更新日時をもとに RSS Feed を生成する場合などに便利です。</p>
 <h2 id="%E6%8A%80%E8%A1%93%E7%9A%84%E3%81%AA%E8%A9%B3%E7%B4%B0">技術的な詳細</h2>
 <ul>
 <li><strong>Markdown から HTML への変換:</strong> Go 言語で実装された、CommonMark 準拠の拡張性・構造性に優れた Markdown パーサー <a href="https://github.com/yuin/goldmark">goldmark</a> を使用しています。</li>
@@ -258,7 +294,11 @@ minipage &quot;&lt;img src='logo.png' align='left' width='100' /&gt;&quot; READM
 <li><a href="#make-%E3%81%A8%E3%81%AE%E4%BD%B5%E7%94%A8"><code>make</code> との併用</a></li>
 </ul>
 </li>
-<li><a href="#%E4%BD%BF%E7%94%A8%E4%BE%8B-1">使用例</a></li>
+<li><a href="#%E4%BD%BF%E7%94%A8%E4%BE%8B-1">使用例</a>
+<ul>
+<li><a href="#%E3%82%BD%E3%83%BC%E3%82%B9%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB%E3%81%AE%E6%9B%B4%E6%96%B0%E6%97%A5%E6%99%82%E3%81%AB%E3%81%A4%E3%81%84%E3%81%A6">ソースファイルの更新日時について</a></li>
+</ul>
+</li>
 <li><a href="#%E6%8A%80%E8%A1%93%E7%9A%84%E3%81%AA%E8%A9%B3%E7%B4%B0">技術的な詳細</a></li>
 <li><a href="#minipage-%E3%81%8C%E5%90%91%E3%81%84%E3%81%A6%E3%81%84%E3%82%8B%E6%96%B9">minipage が向いている方</a></li>
 <li><a href="#changelog">CHANGELOG</a></li>

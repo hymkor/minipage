@@ -52,7 +52,7 @@ release:
 	$(GO) run github.com/hymkor/latest-notes@latest | gh release create -d --notes-file - -t $(VERSION) $(VERSION) $(wildcard $(NAME)-$(VERSION)-*.zip)
 
 _docs:
-	"./minipage" -timestamp-of $(TARGET).md -outline-in-sidebar -readme-to-index -title "Minipage - Minimal Static Page Generator ($(TARGET))" -o docs/$(TARGET).html $(TARGET).md
+	"./minipage" -mtime-from $(TARGET).md -outline-in-sidebar -readme-to-index -title "Minipage - Minimal Static Page Generator ($(TARGET))" -o docs/$(TARGET).html $(TARGET).md
 
 # Use `index(_ja).md` as both the draft for the next version of 
 # `README(_ja).md` and the source for `docs/index(_ja).html`.

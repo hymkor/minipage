@@ -72,8 +72,8 @@ minipage {options} SOURCE1 [SOURCE2 ...] > OUTPUT.html
 - `-title-from-file file` — 指定したファイルから HTML のタイトルを読み込みます。
 - `-readme-to-index` — 相対アンカー URL のうち、ファイル名が `README` で始まるものを `index` に置き換えます。
 - `-outline-in-sidebar` — サイドバーに目次を出力します。
-- `-timestamp-of string` — 指定したファイルの更新日時を dcterms.modified に設定する
-- `-o string` — 指定したファイルに出力し、更新日時も設定する。
+- `-mtime-from string` — 指定したファイルの更新日時を属性や出力に使う。
+- `-o string` — 指定したファイルに出力する。
 - `-rss string` - RSS の URL を指定します。
 
 ## 使用例
@@ -126,18 +126,18 @@ docs:
 
 この例では、Markdown のソースファイルから、GitHub Pages で公開するためのシンプルな HTML ページを生成しています。
 
-### 更新日時の引き継ぎ
+### ソースファイルの更新日時について
 
-Markdown ソースファイルの更新日時を HTML ファイルに引き継ぐには、`-timestamp-of` と `-o` が便利です。
+Markdown ソースファイルの更新日時を HTML に反映させるには、`-mtime-from` オプションが便利です。
 
 (GNU Make と CMD.EXE による例)
 
 ```makefile
 docs:
-	for %%I in ($(MDDIR)\*.md) do minipage -o "$(HTMLDIR)\%%~nI.html" -timestamp-of "%%~I" -title "A single file wiki wifky - %%~nI" -rss "rss.xml" -css "default.css" -readme-to-index -sidebar $(NEWDIR)\Sidebar.md $(MDDIR)\Header.md $(NEWDIR)/caution.md "%%~I"
+	for %%I in ($(MDDIR)\*.md) do minipage -o "$(HTMLDIR)\%%~nI.html" -mtime-from "%%~I" -title "A single file wiki wifky - %%~nI" -rss "rss.xml" -css "default.css" -readme-to-index -sidebar $(NEWDIR)\Sidebar.md $(MDDIR)\Header.md $(NEWDIR)/caution.md "%%~I"
 ```
 
-`-timestamp-of` は、指定したファイルの更新日時を、次のような形式で HTML の `head` 要素内に埋め込みます。
+`-mtime-from` は、指定したファイルの更新日時を、次のような形式で HTML の `head` 要素内に埋め込みます。
 
 ```html
 <meta name="dcterms.modified" content="2026-12-29T13:01:35+09:00" />
@@ -145,7 +145,7 @@ docs:
 
 ソースファイルを自動的に選択すればよさそうですが、ヘッダー・本文・フッターなど、複数の Markdown ファイルを組み合わせて一つの HTML を生成する場合もあるため、参照するファイルを明示する仕様にしています。
 
-また、標準出力へのリダイレクトの代わりに `-o ファイル名` を指定すると、HTML ファイルを直接出力し、その更新日時も `-timestamp-of` で指定したファイルと同じ日時に設定します。
+また、`-o ファイル名` を指定すると、標準出力の代わりに指定したファイルへ HTML を出力します。このとき `-mtime-from` も指定されていれば、出力ファイル自体の更新日時も参照元ファイルと同じ日時に設定します。
 
 これらの機能は、HTML ファイルの更新日時をもとに RSS Feed を生成する場合などに便利です。
 

@@ -40,7 +40,7 @@ type Markdown struct {
 	goldmark.Markdown
 	linkRewriters []func([]byte) []byte
 
-	TimeStampOf   string `flag:"timestamp-of,Set dcterms.modified from the specified file's modification time."`
+	MTimeFrom     string `flag:"mtime-from,Use the specified file's modification time for metadata and output."`
 	Sidebar       string `flag:"sidebar,Include a Markdown file as the sidebar"`
 	CSS           string `flag:"css,Specify a custom CSS URL (default: GitHub-like CSS)."`
 	Title         string `flag:"title,Specify the page title"`
@@ -48,7 +48,7 @@ type Markdown struct {
 	TitleFile     string `flag:"title-from-file,Read the HTML title from the specified file"`
 	ReadmeToIndex bool   `flag:"readme-to-index,Replace file names starting with 'README' with 'index' in relative anchor URLs"`
 	Outline       bool   `flag:"outline-in-sidebar,Output the outline in the sidebar"`
-	OutputFile    string `flag:"o,Write output to the specified file and set its modification time."`
+	OutputFile    string `flag:"o,Write output to the specified file."`
 	RSS           string `flag:"rss,Specify a RSS URL"`
 }
 
@@ -174,8 +174,8 @@ func (M *Markdown) Make(fnames []string, title string, w io.Writer) (time.Time, 
 	if title != "" {
 		fmt.Fprintf(w, "<title>%s</title>\n", html.EscapeString(title))
 	}
-	if M.TimeStampOf != "" {
-		stat, err := os.Stat(M.TimeStampOf)
+	if M.MTimeFrom != "" {
+		stat, err := os.Stat(M.MTimeFrom)
 		if err != nil {
 			return modTime, err
 		}
